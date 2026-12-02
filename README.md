@@ -14,7 +14,8 @@ Claude: wakes up with the answer and continues
 ```
 
 How and when Claude sends Slack messages is up to you (a Slack MCP server, a connector, a script).
-This skill only handles the waiting.
+This skill only handles the waiting. To send as a specific Slack account instead of your connector, see
+[claude-slack-send](https://github.com/chmod-777-shauli/claude-slack-send).
 
 ## Install
 
