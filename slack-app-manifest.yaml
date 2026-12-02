@@ -1,0 +1,14 @@
+display_information:
+  name: Claude Slack Wait
+  description: Lets Claude Code read replies to messages so it can wait for your answer.
+oauth_config:
+  scopes:
+    user:
+      - channels:history
+      - groups:history
+      - im:history
+      - mpim:history
+settings:
+  org_deploy_enabled: false
+  socket_mode_enabled: false
+  token_rotation_enabled: false
