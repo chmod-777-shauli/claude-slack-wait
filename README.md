@@ -1,41 +1,31 @@
 # claude-slack-wait
 
-A [Claude Code](https://code.claude.com) skill that lets Claude wait for your Slack reply **without spending tokens**.
+A [Claude Code](https://code.claude.com) skill for one moment: Claude has sent a Slack message and needs the reply.
 
-Let Claude work on its own and ping you on Slack when it needs you. Without this skill, Claude would
-have to keep checking Slack while it waits, and every check costs tokens. With it, a small script does
-the waiting and Claude sits idle. When you reply, the script exits, Claude wakes up, reads your answer
-and keeps going.
+Instead of checking Slack over and over (every check costs tokens), Claude starts a small script in the
+background and goes idle. When the reply arrives, the script exits, Claude wakes up with the answer and continues.
 
 ```
-Claude: sends you a question on Slack
+Claude: sends a Slack message that needs an answer
 Claude: starts wait_reply.py in the background, then idles (0 tokens)
-You:    reply in Slack, whenever
-Script: sees the reply, prints it, exits
-Claude: wakes up with your answer and continues
+Reply:  arrives in the thread or the same conversation
+Script: prints it and exits
+Claude: wakes up with the answer and continues
 ```
 
-## Features
-
-- Waits for a reply in the message's thread **or** anywhere in that channel / DM after the message.
-- `--from <user ID>` to only accept a reply from a specific person (e.g. a reviewer you DM'd).
-- `--thread-only` when several questions are open in the same channel.
-- If you answer in the Claude Code chat instead, Claude uses that answer and stops the waiter.
-- Python 3 standard library only. No dependencies, no server, no bot.
+How and when Claude sends Slack messages is up to you (a Slack MCP server, a connector, a script).
+This skill only handles the waiting.
 
 ## Install
 
-### 1. Create a Slack app and get your user token (about 2 minutes)
+### 1. Get a Slack user token (about 2 minutes)
 
-The token lets the script read replies **as you**. It only gets read access to conversations you're already in.
+The script reads replies as you, with read-only access to conversations you're in.
 
 1. Go to [api.slack.com/apps](https://api.slack.com/apps) > **Create New App** > **From a manifest**.
-2. Pick your workspace and paste the contents of [`slack-app-manifest.yaml`](slack-app-manifest.yaml). Create it.
-3. Open **OAuth & Permissions** > **Install to Workspace** > **Allow**.
-   (Some workspaces need an admin to approve this first.)
-4. Copy the **User OAuth Token**. It starts with `xoxp-`.
-
-You don't need the client secret, signing secret or verification token.
+2. Pick your workspace, paste [`slack-app-manifest.yaml`](slack-app-manifest.yaml), and create the app.
+3. **OAuth & Permissions** > **Install to Workspace** > **Allow**. (Some workspaces need admin approval.)
+4. Copy the **User OAuth Token** (starts with `xoxp-`).
 
 ### 2. Install the skill
 
@@ -44,30 +34,29 @@ git clone https://github.com/chmod-777-shauli/claude-slack-wait.git ~/.claude/sk
 bash ~/.claude/skills/slack-wait/install.sh
 ```
 
-To update later: `git -C ~/.claude/skills/slack-wait pull`
+Paste the token when asked. It's saved to `~/.claude/slack-wait.token`, readable only by you.
 
-Paste your token when asked. It's saved to `~/.claude/slack-wait.token`, readable only by you.
+### 3. Tell Claude to use it
+
+Add this line to `~/.claude/CLAUDE.md` (all projects) or the project's `CLAUDE.md`:
+
+```
+When you send a Slack message that needs a reply, use the slack-wait skill to wait for it.
+```
+
 Then start a new Claude Code session.
 
-### 3. Test it
+## Test
 
 ```bash
 python3 ~/.claude/skills/slack-wait/wait_reply.py "<link to any Slack message>"
 ```
 
-Reply to that message in Slack. The script should print your reply and exit.
+Reply to that message. The script prints your reply and exits.
 
-## Usage
+## Script options
 
-Nothing special. Whenever Claude sends a Slack message and needs an answer, it uses the skill.
-You can also ask for it directly: *"Ask me on Slack in #my-project and wait for my answer."*
-
-How Claude sends the message is up to you: a Slack MCP server or connector, a script, anything that
-gives back a message link or channel ID and timestamp.
-
-The script on its own:
-
-```bash
+```
 wait_reply.py <message permalink>
 wait_reply.py <channel_id> <message_ts>
 
@@ -77,28 +66,14 @@ wait_reply.py <channel_id> <message_ts>
   --hours 24         give up after this long (exit code 2)
 ```
 
-Exit codes: `0` reply printed, `2` timed out.
+Keep your token private: it can read your Slack messages. Revoke it anytime from the app's OAuth & Permissions page.
 
-## Good to know
-
-- **Use a dedicated channel or a DM.** By default any new message in the channel after the question
-  counts as the answer. In a busy channel, use `--thread-only`.
-- **Same account caveat.** If Claude posts as you, it must not post in that channel while waiting,
-  or the waiter will take its own message as your answer. The skill tells Claude this.
-- **Notifications.** Slack doesn't notify you about messages you send yourself. If Claude posts as you,
-  you'll only see questions when you look. Post from a second account, or @mention one, to get pinged.
-- **Keep your token private.** It can read your Slack messages. Revoke it anytime from the app's
-  OAuth & Permissions page.
-- **Sharing in a team.** Each person needs their own token. Add teammates as collaborators on your app,
-  and they each click Install to get theirs, or they create their own app from the manifest.
-
-## Uninstall
+## Update / uninstall
 
 ```bash
-rm -rf ~/.claude/skills/slack-wait ~/.claude/slack-wait.token
+git -C ~/.claude/skills/slack-wait pull                              # update
+rm -rf ~/.claude/skills/slack-wait ~/.claude/slack-wait.token        # uninstall
 ```
-
-Then remove the app from your Slack workspace.
 
 ## License
 
