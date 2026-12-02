@@ -20,9 +20,13 @@ This skill only handles the waiting.
 
 ### 1. Get a Slack user token (about 2 minutes)
 
-The script reads replies as you, with read-only access to conversations you're in.
+The script reads replies as the account the token belongs to, with read-only access to conversations that account is in.
 
-1. Go to [api.slack.com/apps](https://api.slack.com/apps) > **Create New App** > **From a manifest**.
+**Use a token for the Slack account that sends the messages Claude waits on.** (Strictly, any account
+that can read the conversation works: a member of the channel, or a participant in the DM. The sender
+is the one account that always can.)
+
+1. Signed in to Slack as that account, go to [api.slack.com/apps](https://api.slack.com/apps) > **Create New App** > **From a manifest**.
 2. Pick your workspace, paste [`slack-app-manifest.yaml`](slack-app-manifest.yaml), and create the app.
 3. **OAuth & Permissions** > **Install to Workspace** > **Allow**. (Some workspaces need admin approval.)
 4. Copy the **User OAuth Token** (starts with `xoxp-`).
